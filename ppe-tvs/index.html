@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TVS PPE matrix</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0e1318);--ink:light-dark(#14181c,#eef1f4);--soft:light-dark(#4d555d,#a9b2bb);
+--line:light-dark(#d5d9dc,#2a323b);--blue:light-dark(#0a5aa8,#2370c2);--deep:light-dark(#073e74,#0a2744);
+--amber:#f2a900;--amberInk:light-dark(#7a5300,#f2b62e);--off:light-dark(#e6e8e6,#1d242b);--mute:light-dark(#9aa1a7,#5b656f);
+--row:light-dark(#f3f4f3,#151c23);--plate:light-dark(#fff,#151c23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.cond{font-family:"Barlow Condensed","Arial Narrow",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+
+header{background:var(--blue);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(36px,5.5vw,52px)}
+header p{margin:8px 0 0;max-width:60ch;color:#e3edf8}
+.key{display:flex;flex-wrap:wrap;gap:10px 20px;margin:0;padding:0;list-style:none}
+.key li{display:flex;align-items:center;gap:8px;font-weight:500}
+.key .sg{width:34px}
+.key small{display:block;font-size:13px;color:#cfe0f2;font-weight:400;line-height:1.2}
+header .sT .bg{fill:#fff}header .sM .bg{stroke:#fff;stroke-width:2.5;stroke-dasharray:none}
+
+main .wrap{display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){main .wrap{grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr)}aside{position:sticky;top:16px;align-self:start}}
+
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.bar h2{font-size:28px;margin-right:auto}
+.tb{min-height:44px;padding:0 16px;border:2px solid var(--line);background:var(--bg);border-radius:8px;font-weight:600}
+.tb:hover{border-color:var(--ink)}
+.tb:disabled{opacity:.45;cursor:default;border-color:var(--line)}
+#msg{width:100%;margin:0;color:var(--soft);font-size:15px;min-height:1.5em}
+
+#grid{display:grid;grid-template-columns:minmax(140px,1.35fr) repeat(6,minmax(0,1fr));border-top:3px solid var(--ink)}
+.ch{padding:12px 4px 10px;text-align:center;border-bottom:2px solid var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px}
+.ch b{font:700 17px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
+.ch small{font-size:13px;color:var(--soft);line-height:1.2}
+.mix{display:flex;width:100%;max-width:64px;height:6px;border-radius:3px;overflow:hidden;gap:2px}
+.mix i{display:block}.mix .bM{background:var(--blue)}.mix .bT{background:var(--amber)}.mix .bN{background:var(--off)}
+.corner{border-bottom:2px solid var(--ink)}
+.rh{background:none;border:0;border-bottom:1px solid var(--line);text-align:left;padding:14px 10px 14px 0;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.rh b{font:700 22px/1.05 "Barlow Condensed","Arial Narrow",sans-serif}
+.rh small{color:var(--soft);font-size:14px}
+.cell{position:relative;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px}
+.cell span{font-size:13px;line-height:1.15;text-align:center;color:var(--soft)}
+.cell.sel span{color:var(--ink);font-weight:600}
+.row{background:var(--row)}
+.rh.row{box-shadow:inset 4px 0 0 var(--blue);padding-left:12px}
+.cell.sel::before{content:"";position:absolute;inset:4px;border:3px solid var(--ink);border-radius:10px;pointer-events:none}
+.cell.ed span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink);margin-right:4px;vertical-align:1px}
+.cell.chk::after{content:"";position:absolute;top:8px;right:8px;border:7px solid transparent;border-top-color:var(--amber);border-right-color:var(--amber)}
+.cell:hover .sg{transform:scale(1.06)}
+.sg{display:block;width:100%;max-width:62px;height:auto;transition:transform .15s ease}
+@media(prefers-reduced-motion:reduce){.sg{transition:none}.cell:hover .sg{transform:none}}
+@media(max-width:640px){
+ #grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .corner,.ch small{display:none}
+ .ch b{font-size:14px}
+ .rh{grid-column:1/-1;padding:16px 10px 4px;border-bottom:0}
+ .rh.row{padding-left:12px}
+ .cell span{font-size:12px}
+}
+
+/* sign shapes: solid disc = mandatory, ringed disc = task-based, dashed outline = not required */
+.sg .bg{fill:var(--off);stroke:var(--mute);stroke-width:2;stroke-dasharray:4 4}
+.sM .bg{fill:var(--blue);stroke:none}.sM{--cut:var(--blue);color:#fff}
+.sT .bg{fill:var(--bg);stroke:var(--amber);stroke-width:6;stroke-dasharray:none}.sT{--cut:var(--bg);color:var(--blue)}
+.sN{--cut:var(--off);color:var(--mute)}
+.f{fill:currentColor}.l{fill:none;stroke:currentColor;stroke-linecap:round}
+.ct{fill:var(--cut)}.cl{fill:none;stroke:var(--cut);stroke-linecap:round}
+
+aside{display:flex;flex-direction:column;gap:16px}
+.edit{border:2px solid var(--line);border-radius:12px;padding:16px}
+.edit h3{font-size:22px;margin-bottom:4px}
+.edit p{margin:0 0 12px;color:var(--soft);font-size:15px}
+.edit .chk{color:var(--amberInk);font-weight:500}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{min-height:48px;border:0;background:var(--bg);font-weight:600;font-size:15px;line-height:1.1;padding:4px}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg .cur.oM{background:var(--blue);color:#fff}
+.seg .cur.oT{background:var(--amber);color:#14181c}
+.seg .cur.oN{background:var(--off)}
+
+.plate{background:var(--plate);border:3px solid var(--blue);border-radius:14px;overflow:hidden;position:relative}
+.plate::before,.plate::after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:var(--mute);top:62px}
+.plate::before{left:10px}.plate::after{right:10px}
+.ph{background:var(--blue);color:#fff;padding:12px 18px 10px;font:700 20px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
+.pb{padding:16px 26px 22px}
+.pb h2{font-size:clamp(32px,4vw,42px)}
+.pb .sub{margin:4px 0 0;color:var(--soft);font-size:15px}
+.pb h3{font-size:19px;margin:20px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+.lst{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.lst button{width:100%;display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;background:none;border:0;text-align:left;padding:6px;border-radius:10px;min-height:44px}
+.lst button:hover{background:var(--row)}
+.lst .on button{background:var(--row);box-shadow:inset 0 0 0 2px var(--ink)}
+.lst b{display:block;font:700 19px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
+.lst small{display:block;color:var(--soft);font-size:14px;line-height:1.35;margin-top:2px}
+.lN{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.lN button{grid-template-columns:36px minmax(0,1fr);gap:8px}
+.lN b{font-size:17px;color:var(--soft)}
+.none{color:var(--soft);font-size:15px;margin:0}
+
+footer{background:var(--deep);color:#e9f0f7}
+footer h2{font-size:30px;color:#fff;margin-bottom:16px}
+footer ul{margin:0;padding:0;list-style:none;display:grid;gap:14px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+footer li{padding-left:18px;position:relative;max-width:62ch}
+footer li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;background:var(--amber);border-radius:2px}
+footer p{margin:24px 0 0;color:#b9c9da;font-size:14px}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div>
+   <h1>TVS PPE matrix</h1>
+   <p>What to wear in vehicle assembly, test riding, PMHE operation and engine assembly. Select a sign to see the rule for that section, or to change it.</p>
+  </div>
+  <ul class="key" id="key"></ul>
+ </div>
+</header>
+
+<main class="band">
+ <div class="wrap">
+  <section aria-labelledby="mxh">
+   <div class="bar">
+    <h2 id="mxh">By section</h2>
+    <button class="tb" id="undo" type="button">Undo</button>
+    <button class="tb" id="reset" type="button">Reset to sheet</button>
+    <button class="tb" id="copy" type="button">Copy for Excel</button>
+    <p id="msg" role="status" aria-live="polite"></p>
+   </div>
+   <div id="grid" role="group" aria-label="PPE matrix"></div>
+  </section>
+  <aside id="pn" aria-label="Selected section"></aside>
+ </div>
+</main>
+
+<footer class="band">
+ <div class="wrap">
+  <h2>General rules</h2>
+  <ul id="rules"></ul>
+  <p>Source: TVS PPE matrix sheet. Confirm against the plant's own risk assessment and noise survey before display.</p>
+ </div>
+</footer>
+
+<script>
+{
+const ICON={
+gloves:'<rect class="f" x="20" y="15" width="5.6" height="20" rx="2.8"/><rect class="f" x="26.5" y="11" width="5.6" height="22" rx="2.8"/><rect class="f" x="33" y="12" width="5.6" height="22" rx="2.8"/><rect class="f" x="39.5" y="16" width="5.6" height="20" rx="2.8"/><path class="f" d="M20 28h25.1v11c0 6-4 10-10 10h-5c-6 0-10.1-4-10.1-10z"/><rect class="f" x="12" y="30" width="6" height="15" rx="3" transform="rotate(-35 15 37.5)"/><rect class="f" x="21" y="51" width="23" height="6" rx="1.5"/>',
+goggles:'<path class="l" d="M7 32h5M52 32h5" stroke-width="4"/><rect class="f" x="11" y="24" width="19" height="16" rx="7"/><rect class="f" x="34" y="24" width="19" height="16" rx="7"/><path class="l" d="M29 31h6" stroke-width="4"/><rect class="ct" x="15" y="28" width="11" height="8" rx="4"/><rect class="ct" x="38" y="28" width="11" height="8" rx="4"/>',
+ear:'<rect class="f" x="14" y="13" width="12" height="22" rx="6" transform="rotate(-14 20 24)"/><rect class="f" x="38" y="13" width="12" height="22" rx="6" transform="rotate(14 44 24)"/><path class="cl" d="M15 21h10M39 21h10" stroke-width="2" transform="translate(0 0)"/><path class="l" d="M22 35c0 15 20 15 20 0" stroke-width="3"/>',
+mask:'<path class="l" d="M18 29 8 22M18 38 8 44M46 29l10-7M46 38l10 6" stroke-width="2.6"/><path class="f" d="M17 26c6-6 24-6 30 0l-2 14c-4 7-22 7-26 0z"/><path class="cl" d="M22 32h20M23 38h18" stroke-width="2"/>',
+shoes:'<path class="f" d="M18 12h13v20l13 5c5 2 8 5 8 9v3H18z"/><rect class="f" x="17" y="50.5" width="35" height="5" rx="2.5"/><path class="cl" d="M18 19h13" stroke-width="2"/><path class="cl" d="M40 37c4 1.5 6.5 4.5 6.5 9" stroke-width="2.4"/>',
+helmet:'<path class="f" d="M13 40c0-12 8.5-21 19-21s19 9 19 21z"/><rect class="f" x="9" y="40" width="46" height="6" rx="3"/><path class="cl" d="M27.5 22v14M36.5 22v14" stroke-width="2.4"/>'
+};
+const I=[{k:'gloves',n:'Safety gloves'},{k:'goggles',n:'Goggles'},{k:'ear',n:'Ear plugs'},{k:'mask',n:'Masks'},{k:'shoes',n:'Shoes'},{k:'helmet',n:'Helmets'}];
+const W={M:'Mandatory',T:'Task-based',N:'Not required'};
+const KEYTXT={M:'Worn at all times in the area',T:'Only for the tasks named',N:'Not needed for routine work'};
+const SEC=[
+{id:'vehicle-assembly',n:'Vehicle assembly',v:'MMTNMN',
+ per:{gloves:'Cut-resistant coated gloves for panels and fasteners.',goggles:'Against flying bits from pneumatic tools and splash during fluid filling.',ear:'At pneumatic/DC-tool stations or wherever noise is above 85 dB(A).'},
+ full:'Cut-resistant coated gloves for panels and fasteners. Goggles against flying bits from pneumatic tools and splash during fluid filling. Ear plugs at pneumatic/DC-tool stations or wherever noise is above 85 dB(A).'},
+{id:'test-riding',n:'Test riding',v:'MMTTMM',
+ per:{helmet:'ISI-marked full-face riding helmet (IS 4151).',goggles:'Helmet visor or riding goggles.',gloves:'Riding gloves.',shoes:'Ankle-high riding boots.',ear:'On long high-speed runs.',mask:'Dust mask on dusty or rough-road tracks.'},
+ full:'Helmet: ISI-marked full-face riding helmet (IS 4151). Goggles: helmet visor or riding goggles. Riding gloves and ankle-high riding boots. Ear plugs on long high-speed runs; dust mask on dusty or rough-road tracks.'},
+{id:'pmhe-operator',n:'PMHE operator',sub:'PMHE: forklifts, stackers, reach trucks, BOPTs.',v:'MTNNMM',
+ per:{helmet:'Safety helmet against loads falling from racks.',gloves:'For load and pallet handling.',goggles:'When charging or topping up batteries or changing LPG cylinders.'},
+ full:'PMHE = forklifts, stackers, reach trucks, BOPTs. Safety helmet against loads falling from racks. Gloves for load and pallet handling. Goggles when charging or topping up batteries or changing LPG cylinders.'},
+{id:'engine-assembly',n:'Engine assembly',v:'MMMTMN',
+ per:{gloves:'Oil- and cut-resistant gloves for sharp castings and oily parts.',goggles:'Against compressed-air blow-off and oil/coolant spray.',ear:'For nutrunner, press-fit and engine firing/test-bench noise.',mask:'At parts washing, sealant application and engine-test fume areas.'},
+ full:'Oil- and cut-resistant gloves for sharp castings and oily parts. Goggles against compressed-air blow-off and oil/coolant spray. Ear plugs for nutrunner, press-fit and engine firing/test-bench noise. Mask at parts washing, sealant application and engine-test fume areas.'}
+];
+const FALL={shoes:'Mandatory for everyone on the shop floor, visitors included.',helmet:'Wear one whenever working or passing under overhead hoists, cranes or suspended loads.'};
+const CHK={'vehicle-assembly:2':'To confirm against the noise survey: should ear plugs be mandatory across all of vehicle assembly?','engine-assembly:5':'To confirm: are helmets needed under the overhead hoists in engine assembly?'};
+const RULES=['Shoes are mandatory for everyone on the shop floor, visitors included.','Anyone entering an area wears that area\'s PPE (e.g. a PMHE operator driving into engine assembly wears ear plugs).','Wear a helmet whenever working or passing under overhead hoists, cranes or suspended loads.','Worth adding beyond this list: hi-vis vest for PMHE operators, armoured riding jacket for test riders.','Confirm against the plant\'s own risk assessment and noise survey before display.'];
+
+const STORE='tvs-ppe-matrix-v1';
+const base=Object.fromEntries(SEC.map(s=>[s.id,s.v]));
+let st={...base},hist=[],sel={s:SEC[0].id,i:2};
+try{const o=JSON.parse(localStorage.getItem(STORE)||'null');if(o)for(const s of SEC)if(typeof o[s.id]==='string'&&/^[MTN]{6}$/.test(o[s.id]))st[s.id]=o[s.id]}catch(e){}
+const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const sign=(k,v)=>`<svg viewBox="0 0 64 64" class="sg s${v}" aria-hidden="true" focusable="false"><circle class="bg" cx="32" cy="32" r="28.5"/>${ICON[k]}</svg>`;
+const cnt=(v,x)=>[...v].filter(c=>c===x).length;
+const note=(s,j,x)=>{const k=I[j].k;return s.per[k]||(k==='shoes'&&x==='M'?FALL.shoes:k==='helmet'&&x!=='M'?FALL.helmet:'')};
+const changes=()=>SEC.reduce((n,s)=>n+[...st[s.id]].filter((c,j)=>c!==s.v[j]).length,0);
+
+$('key').innerHTML=['M','T','N'].map(x=>`<li>${sign('helmet',x)}<span>${W[x]}<small>${KEYTXT[x]}</small></span></li>`).join('');
+$('rules').innerHTML=RULES.map(r=>`<li>${r}</li>`).join('');
+
+function render(){
+ let h='<div class="corner"></div>'+I.map((it,j)=>{
+  const c={M:0,T:0,N:0};SEC.forEach(s=>c[st[s.id][j]]++);
+  return `<div class="ch"><b>${it.n}</b><span class="mix" aria-hidden="true">${['M','T','N'].map(x=>c[x]?`<i class="b${x}" style="flex:${c[x]}"></i>`:'').join('')}</span><small>${c.M} of ${SEC.length} mandatory</small></div>`}).join('');
+ for(const s of SEC){
+  const v=st[s.id],on=sel.s===s.id;
+  h+=`<button type="button" class="rh${on?' row':''}" data-s="${s.id}" aria-pressed="${on}"><b>${s.n}</b><small>${cnt(v,'M')} mandatory, ${cnt(v,'T')} task-based</small></button>`;
+  h+=I.map((it,j)=>{const x=v[j],ed=x!==s.v[j],ck=CHK[s.id+':'+j],cur=on&&sel.i===j;
+   return `<button type="button" class="cell${on?' row':''}${cur?' sel':''}${ed?' ed':''}${ck?' chk':''}" data-s="${s.id}" data-i="${j}" aria-pressed="${cur}" aria-label="${s.n}, ${it.n}: ${W[x]}${ed?', changed from sheet':''}${ck?', needs confirming':''}">${sign(it.k,x)}<span>${W[x]}</span></button>`}).join('');
+ }
+ $('grid').innerHTML=h;
+
+ const s=SEC.find(x=>x.id===sel.s),v=st[s.id];
+ let p='';
+ if(sel.i!==null){
+  const j=sel.i,it=I[j],x=v[j],ck=CHK[s.id+':'+j];
+  p+=`<div class="edit"><h3>${it.n} in ${s.n.toLowerCase()}</h3><p>Sheet value: ${W[s.v[j]]}${x!==s.v[j]?'. Changed here to '+W[x]+'.':''}</p>${ck?`<p class="chk">${ck}</p>`:''}<div class="seg" role="group" aria-label="Status for ${it.n}">${['M','T','N'].map(y=>`<button type="button" data-set="${y}" class="o${y}${x===y?' cur':''}" aria-pressed="${x===y}">${W[y]}</button>`).join('')}</div></div>`;
+ }else p+=`<div class="edit"><p class="none">Select a sign to change its status.</p></div>`;
+ const grp=(y,title)=>{const js=I.map((_,j)=>j).filter(j=>v[j]===y);if(!js.length)return '';
+  return `<h3>${title}</h3><ul class="lst l${y}">${js.map(j=>{const nt=y==='N'?'':note(s,j,y);return `<li class="${sel.i===j?'on':''}"><button type="button" data-i="${j}">${sign(I[j].k,y)}<span><b>${I[j].n}</b>${nt?`<small>${nt}</small>`:''}</span></button></li>`}).join('')}</ul>`};
+ p+=`<div class="plate"><div class="ph">PPE for this area</div><div class="pb"><h2>${s.n}</h2>${s.sub?`<p class="sub">${s.sub}</p>`:''}${grp('M','Wear at all times')}${grp('T','Only for these tasks')}${grp('N','Not needed for routine work')}</div></div>`;
+ $('pn').innerHTML=p;
+
+ const n=changes();
+ $('msg').textContent=n?`${n} ${n===1?'cell differs':'cells differ'} from the sheet. Changes are kept in this browser only.`:'Matches the TVS PPE matrix sheet.';
+ $('undo').disabled=!hist.length;$('reset').disabled=!n;
+}
+
+function pick(id){if(SEC.some(s=>s.id===id)){if(sel.s!==id)sel={s:id,i:null};render()}}
+const fromHash=()=>pick(decodeURIComponent(location.hash.slice(1)));
+const setHash=id=>{try{history.replaceState(null,'','#'+id)}catch(e){location.hash=id}};
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.set){const s=sel.s,j=sel.i;if(j===null||st[s][j]===b.dataset.set)return;
+  hist.push(JSON.stringify(st));st={...st,[s]:st[s].slice(0,j)+b.dataset.set+st[s].slice(j+1)};save();render();return}
+ if(b.dataset.s){sel={s:b.dataset.s,i:b.dataset.i!==undefined?+b.dataset.i:null};setHash(sel.s);render();
+  const f=document.querySelector(b.dataset.i!==undefined?`.cell[data-s="${sel.s}"][data-i="${sel.i}"]`:`.rh[data-s="${sel.s}"]`);if(f)f.focus();return}
+ if(b.dataset.i!==undefined&&b.closest('#pn')){sel={...sel,i:+b.dataset.i};render();const f=$('pn').querySelector('.seg .cur');if(f)f.focus();return}
+ if(b.id==='undo'&&hist.length){st=JSON.parse(hist.pop());save();render();return}
+ if(b.id==='reset'){hist.push(JSON.stringify(st));st={...base};save();render();return}
+ if(b.id==='copy'){
+  const tsv=[['Section',...I.map(i=>i.n),'Notes'].join('\t'),...SEC.map(s=>[s.n,...[...st[s.id]].map(c=>W[c]),s.full].join('\t'))].join('\n');
+  const ok=()=>{$('msg').textContent='Copied the matrix. Paste it into Excel or Sheets.'};
+  const fall=()=>{const t=document.createElement('textarea');t.value=tsv;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();let r=false;try{r=document.execCommand('copy')}catch(x){}t.remove();if(r)ok();else $('msg').textContent='Your browser blocked copying. Select the matrix and copy it by hand.'};
+  try{navigator.clipboard.writeText(tsv).then(ok,fall)}catch(x){fall()}
+ }
+});
+window.addEventListener('hashchange',fromHash);
+render();fromHash();
+}
+</script>
+</body>
+</html>
